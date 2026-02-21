@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="salesrule">
+        <column xsi:type="smallint" name="on_mobile" unsigned="false" nullable="false" identity="false"
+                default="0" comment="Is Mobile Only"/>
+    </table>
+
+    <table name="quote">
+        <column xsi:type="smallint" name="is_mobile_coupon_applied" unsigned="false" nullable="false" identity="false"
+                default="0" comment="Is Mobile Coupon Applied"/>
+    </table>
+</schema>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Kravchuk_MobileCoupon::mobile_coupons" title="Mobile Coupons Management" sortOrder="90">
+                    <resource id="Kravchuk_MobileCoupon::mobile_coupons_manage" title="Manage Mobile Coupons" sortOrder="10"/>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

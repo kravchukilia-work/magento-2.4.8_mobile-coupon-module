@@ -1,0 +1,12 @@
+{
+    "salesrule": {
+        "column": {
+            "on_mobile": true
+        }
+    },
+    "quote": {
+        "column": {
+            "is_mobile_coupon_applied": true
+        }
+    }
+}

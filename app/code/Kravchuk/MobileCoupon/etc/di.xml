@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Quote\Model\CouponManagement">
+        <plugin name="kravchuk_mobile_coupon_management_plugin"
+                type="Kravchuk\MobileCoupon\Plugin\CouponManagementPlugin"/>
+    </type>
+    <type name="Magento\Quote\Api\CartRepositoryInterface">
+        <plugin name="kravchuk_mobile_coupon_quote_repository_plugin"
+                type="Kravchuk\MobileCoupon\Plugin\QuoteRepositoryPlugin"/>
+    </type>
+    <type name="Magento\Checkout\Controller\Cart\CouponPost">
+        <plugin name="kravchuk_mobile_coupon_post_plugin"
+                type="Kravchuk\MobileCoupon\Plugin\CouponPostPlugin"/>
+    </type>
+
+    <type name="Magento\SalesRule\Model\Converter\ToModel">
+        <plugin name="kravchuk_mobile_to_model_plugin"
+                type="Kravchuk\MobileCoupon\Plugin\ToModelPlugin"/>
+    </type>
+
+    <preference for="Kravchuk\MobileCoupon\Api\MobileRuleRepositoryInterface"
+                type="Kravchuk\MobileCoupon\Model\MobileRuleRepository"/>
+</config>

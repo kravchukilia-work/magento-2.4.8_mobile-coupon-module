@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+
+    <!-- Get mobile-only rules -->
+    <route url="/V1/mobile-rules" method="GET">
+        <service class="Kravchuk\MobileCoupon\Api\MobileRuleRepositoryInterface"
+                 method="getList"/>
+        <resources>
+            <resource ref="Kravchuk_MobileCoupon::mobile_coupons_manage"/>
+        </resources>
+    </route>
+
+    <!-- Mark rule as mobile-only -->
+    <route url="/V1/mobile-rules/:ruleId" method="POST">
+        <service class="Kravchuk\MobileCoupon\Api\MobileRuleRepositoryInterface"
+                 method="addMobileOnly"/>
+        <resources>
+            <resource ref="Kravchuk_MobileCoupon::mobile_coupons_manage"/>
+        </resources>
+    </route>
+
+    <!-- Remove mobile-only flag -->
+    <route url="/V1/mobile-rules/:ruleId" method="DELETE">
+        <service class="Kravchuk\MobileCoupon\Api\MobileRuleRepositoryInterface"
+                 method="removeMobileOnly"/>
+        <resources>
+            <resource ref="Kravchuk_MobileCoupon::mobile_coupons_manage"/>
+        </resources>
+    </route>
+
+</routes>

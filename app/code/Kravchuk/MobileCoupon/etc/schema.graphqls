@@ -1,0 +1,3 @@
+extend type Cart {
+    is_mobile_coupon_applied: Boolean! @doc(description: "Extension attribute for a `Cart` object which marks if mobile-only coupon applied") @resolver(class: "Kravchuk\\MobileCoupon\\Model\\Resolver\\Cart\\IsMobileCouponApplied")
+}
