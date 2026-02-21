@@ -1,35 +1,46 @@
-# Kravchuk_MobileCoupon module
+# Kravchuk_MobileCoupon - Magento 2 Recruitment Task
 
-<font color='red'>**The following example is a complete README for a module Magento_Default:** </font>
-# Magento_Default module
-The Magento_Default module enables you to add the Configurable Product updates to the existing store campaigns.
+## Overview
+This module extends Magento 2's sales rule functionality by introducing a mobile-exclusive attribute for coupons. It allows administrators to restrict specific promotions to the mobile app while ensuring security and cross-platform persistence.
 
-The Magento_Default module is a part of the staging functionality in Magento EE. The module adds the “Configurations” tab and the configuration wizard to the Schedule Update form of a product. You can change the Configurable Product attributes in campaigns. These updates are shown on the campaign dashboard.
+## Features
+* **Custom Data Schema:** Adds `on_mobile` to `salesrule` and `is_mobile_coupon_applied` to `quote` via Declarative Schema.
+* **Admin UI:** Integration into the "Cart Price Rule" form with dynamic visibility logic (only shows when a coupon code is required).
+* **Security Validation:** Intercepts both API and Controller-based coupon applications to verify the `X-Mobile-App` security header.
+* **GraphQL Persistence:** Extends the `Cart` type with `is_mobile_coupon_applied` to allow the mobile app to track status via the API.
+* **REST API:** Provides a dedicated repository and endpoints for managing mobile-exclusive rules via Swagger.
+* **Maintainability:** Uses Plugins and Extension Attributes to avoid modifications to core Magento files.
 
-## Installation details
+---
 
-The Magento_Default module makes irreversible changes in a database during installation. You cannot disable or uninstall this module.
+## Technical Highlights
 
-For information about a module installation in Magento 2, see [Enable or disable modules](https://devdocs.magento.com/guides/v2.4/install-gde/install/cli/install-cli-subcommands-enable.html).
+### 1. Multi-Layer Validation
+The module ensures "Mobile Only" coupons cannot be applied via the web frontend through two main entry points:
+- **`CouponManagementPlugin`:** Protects the Service Contract layer (used by APIs and GraphQL).
+- **`CouponPostPlugin`:** Protects the standard Magento Frontend Controller (`checkout/cart/couponPost`) to ensure complete coverage.
 
-## Extensibility
+### 2. Persistence & Synchronization
+To fulfill the requirement that app-applied coupons remain valid on the web:
+- The module tracks the mobile-application state using a custom attribute on the `quote`.
+- A **QuoteRepository Plugin** ensures this state is correctly loaded into Extension Attributes and persisted to the database across sessions.
 
-Extension developers can interact with the Magento_Default module. For more information about the Magento extension mechanism, see [Magento plug-ins](https://devdocs.magento.com/guides/v2.4/extension-dev-guide/plugins.html).
+### 3. REST API Endpoints
+Endpoints are defined under the `Kravchuk_MobileCoupon::mobile_coupons_manage` ACL:
+- **GET** `/V1/mobile-rules`: Lists all current mobile-only rules.
+- **POST** `/V1/mobile-rules/:ruleId`: Marks a rule as mobile-only.
+- **DELETE** `/V1/mobile-rules/:ruleId`: Removes the mobile-only restriction.
 
-[The Magento dependency injection mechanism](https://devdocs.magento.com/guides/v2.4/extension-dev-guide/depend-inj.html) enables you to override the functionality of the Magento_Default module.
+### 4. GraphQL Integration
+The `is_mobile_coupon_applied` field is added to the `Cart` object. This allows mobile clients to verify if a restricted coupon is currently active on the quote after a resolution.
 
-### Layouts
+---
 
-The module introduces layout handles in the `view/adminhtml/layout` directory.
+## Installation
 
-For more information about a layout in Magento 2, see the [Layout documentation](https://devdocs.magento.com/guides/v2.4/frontend-dev-guide/layouts/layout-overview.html).
-
-### UI components
-
-You can extend product and category updates using the UI components located in the `view/adminhtml/ui_component` directory.
-
-For information about a UI component in Magento 2, see [Overview of UI components](https://devdocs.magento.com/guides/v2.4/ui_comp_guide/bk-ui_comps.html).
-
-## Additional information
-
-For information about significant changes in patch releases, see [Release information](https://devdocs.magento.com/guides/v2.4/release-notes/bk-release-notes.html).
+1. Copy the module to `app/code/Kravchuk/MobileCoupon`.
+2. Run the following commands:
+```bash
+bin/magento module:enable Kravchuk_MobileCoupon
+bin/magento setup:upgrade
+bin/magento setup:di:compile
