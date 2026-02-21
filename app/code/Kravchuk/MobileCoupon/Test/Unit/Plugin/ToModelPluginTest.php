@@ -9,6 +9,7 @@ use Magento\SalesRule\Api\Data\RuleExtensionInterface;
 use Magento\SalesRule\Model\Converter\ToModel;
 use Magento\SalesRule\Model\Data\Rule as DataRule;
 use Magento\SalesRule\Model\Rule;
+use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -17,6 +18,9 @@ class ToModelPluginTest extends TestCase
     private ToModelPlugin $plugin;
     private ToModel|MockObject $subjectMock;
 
+    /**
+     * @throws Exception
+     */
     protected function setUp(): void
     {
         $this->subjectMock = $this->createMock(ToModel::class);
@@ -25,6 +29,8 @@ class ToModelPluginTest extends TestCase
 
     /**
      * Test that extension attribute "on_mobile" is correctly mapped to model data.
+     *
+     * @throws Exception
      */
     public function testAfterToModelMapsExtensionAttributeToData(): void
     {
@@ -34,12 +40,10 @@ class ToModelPluginTest extends TestCase
 
         $dataModelMock = $this->getMockBuilder(DataRule::class)
             ->disableOriginalConstructor()
-            ->addMethods(['getExtensionAttributes'])
+            ->onlyMethods(['getExtensionAttributes'])
             ->getMock();
 
-        $extensionAttributesMock = $this->getMockBuilder(RuleExtensionInterface::class)
-            ->addMethods(['getOnMobile'])
-            ->getMockForAbstractClass();
+        $extensionAttributesMock = $this->createMock(RuleExtensionWithMobileGetInterface::class);
 
         $dataModelMock->method('getExtensionAttributes')->willReturn($extensionAttributesMock);
         $extensionAttributesMock->method('getOnMobile')->willReturn($onMobileValue);

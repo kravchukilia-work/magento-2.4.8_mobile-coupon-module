@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Kravchuk\MobileCoupon\Plugin;
 
-use Kravchuk\MobileCoupon\Api\Data\MobileRuleInterface;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\Data\CartExtensionFactory;
 use Magento\Quote\Api\Data\CartInterface;
@@ -39,7 +38,7 @@ class QuoteRepositoryPlugin
         }
 
         $extensionAttributes->setIsMobileCouponApplied(
-            (bool)$quote->getData(MobileRuleInterface::MOBILE_APP_QUOTE_ATTRIBUTE)
+            (bool)$quote->getIsMobileCouponApplied()
         );
 
         $quote->setExtensionAttributes($extensionAttributes);
@@ -55,8 +54,7 @@ class QuoteRepositoryPlugin
         $extensionAttributes = $quote->getExtensionAttributes();
 
         if ($extensionAttributes && $extensionAttributes->getIsMobileCouponApplied() !== null) {
-            $quote->setData(
-                MobileRuleInterface::MOBILE_APP_QUOTE_ATTRIBUTE,
+            $quote->setIsMobileCouponApplied(
                 $extensionAttributes->getIsMobileCouponApplied()
             );
         }

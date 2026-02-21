@@ -7,8 +7,7 @@ use Kravchuk\MobileCoupon\Api\Data\MobileRuleInterface;
 use Kravchuk\MobileCoupon\Plugin\QuoteRepositoryPlugin;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\Data\CartExtensionFactory;
-use Magento\Quote\Api\Data\CartExtensionInterface;
-use Magento\Quote\Api\Data\CartInterface;
+use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -18,32 +17,25 @@ class QuoteRepositoryPluginTest extends TestCase
     private CartExtensionFactory|MockObject $extensionFactoryMock;
     private CartRepositoryInterface|MockObject $subjectMock;
 
+    /**
+     * @throws Exception
+     */
     protected function setUp(): void
     {
-        $this->extensionFactoryMock = $this->getMockBuilder(CartExtensionFactory::class)
-            ->disableOriginalConstructor()
-            ->setMethods(['create'])
-            ->getMock();
+        $this->extensionFactoryMock = $this->createPartialMock(CartExtensionFactory::class, ['create']);
         $this->subjectMock = $this->createMock(CartRepositoryInterface::class);
 
         $this->plugin = new QuoteRepositoryPlugin($this->extensionFactoryMock);
     }
 
     /**
-     * Test that extension attributes are loaded from the quote data.
-     * Covers afterGet and afterGetActive via the private loadExtensionAttributes method.
+     * @throws Exception
      */
     public function testAfterGetLoadsExtensionAttributes(): void
     {
-        $quoteMock = $this->getMockBuilder(CartInterface::class)
-            ->addMethods(['getExtensionAttributes', 'setExtensionAttributes', 'getData'])
-            ->getMockForAbstractClass();
+        $quoteMock = $this->createMock(QuoteWithPersistenceMethodsInterface::class);
+        $extensionMock = $this->createMock(CartExtensionWithMobilePersistenceInterface::class);
 
-        $extensionMock = $this->getMockBuilder(CartExtensionInterface::class)
-            ->addMethods(['setIsMobileCouponApplied'])
-            ->getMockForAbstractClass();
-
-        // Simulate existing extension attributes
         $quoteMock->method('getExtensionAttributes')->willReturn($extensionMock);
         $quoteMock->method('getData')
             ->with(MobileRuleInterface::MOBILE_APP_QUOTE_ATTRIBUTE)
@@ -62,17 +54,12 @@ class QuoteRepositoryPluginTest extends TestCase
     }
 
     /**
-     * Test that extension attributes are created if they don't exist.
+     * @throws Exception
      */
     public function testAfterGetCreatesExtensionAttributesIfNull(): void
     {
-        $quoteMock = $this->getMockBuilder(CartInterface::class)
-            ->addMethods(['getExtensionAttributes', 'setExtensionAttributes', 'getData'])
-            ->getMockForAbstractClass();
-
-        $extensionMock = $this->getMockBuilder(CartExtensionInterface::class)
-            ->addMethods(['setIsMobileCouponApplied'])
-            ->getMockForAbstractClass();
+        $quoteMock = $this->createMock(QuoteWithPersistenceMethodsInterface::class);
+        $extensionMock = $this->createMock(CartExtensionWithMobilePersistenceInterface::class);
 
         $quoteMock->method('getExtensionAttributes')->willReturn(null);
         $this->extensionFactoryMock->expects($this->once())
@@ -84,22 +71,16 @@ class QuoteRepositoryPluginTest extends TestCase
     }
 
     /**
-     * Test that beforeSave correctly maps extension attribute value back to the quote data.
+     * @throws Exception
      */
     public function testBeforeSavePersistsDataToQuote(): void
     {
-        $quoteMock = $this->getMockBuilder(CartInterface::class)
-            ->addMethods(['getExtensionAttributes', 'setData'])
-            ->getMockForAbstractClass();
-
-        $extensionMock = $this->getMockBuilder(CartExtensionInterface::class)
-            ->addMethods(['getIsMobileCouponApplied'])
-            ->getMockForAbstractClass();
+        $quoteMock = $this->createMock(QuoteWithPersistenceMethodsInterface::class);
+        $extensionMock = $this->createMock(CartExtensionWithMobilePersistenceInterface::class);
 
         $quoteMock->method('getExtensionAttributes')->willReturn($extensionMock);
         $extensionMock->method('getIsMobileCouponApplied')->willReturn(true);
 
-        // Ensure data is set on the quote model for DB persistence
         $quoteMock->expects($this->once())
             ->method('setData')
             ->with(MobileRuleInterface::MOBILE_APP_QUOTE_ATTRIBUTE, true);

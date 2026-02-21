@@ -3,6 +3,11 @@ declare(strict_types=1);
 
 namespace Kravchuk\MobileCoupon\Api;
 
+/**
+ * Mobile Coupon management interface
+ *
+ * @api
+ */
 interface MobileRuleRepositoryInterface
 {
     /**

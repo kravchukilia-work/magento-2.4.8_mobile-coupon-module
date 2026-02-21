@@ -11,12 +11,12 @@ use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Escaper;
 use Magento\Framework\Message\ManagerInterface;
 use Magento\Quote\Api\CartRepositoryInterface;
-use Magento\Quote\Api\Data\CartExtensionInterface;
 use Magento\Quote\Api\Data\CartInterface;
 use Magento\SalesRule\Model\ResourceModel\Rule\Collection;
 use Magento\SalesRule\Model\ResourceModel\Rule\CollectionFactory;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;
+use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +33,9 @@ class CouponPostPluginTest extends TestCase
     private CouponPost|MockObject $subjectMock;
     private RequestInterface|MockObject $subjectRequestMock;
 
+    /**
+     * @throws Exception
+     */
     protected function setUp(): void
     {
         $this->cartRepositoryMock = $this->createMock(CartRepositoryInterface::class);
@@ -60,7 +63,7 @@ class CouponPostPluginTest extends TestCase
     }
 
     /**
-     * Test removing a coupon resets the extension attribute flag
+     * @throws Exception
      */
     public function testBeforeExecuteResetsFlagOnRemove(): void
     {
@@ -68,12 +71,8 @@ class CouponPostPluginTest extends TestCase
             ['remove', null, 1]
         ]);
 
-        $quoteMock = $this->getMockBuilder(CartInterface::class)
-            ->addMethods(['getExtensionAttributes', 'setExtensionAttributes'])
-            ->getMockForAbstractClass();
-        $extensionMock = $this->getMockBuilder(CartExtensionInterface::class)
-            ->addMethods(['setIsMobileCouponApplied'])
-            ->getMockForAbstractClass();
+        $quoteMock = $this->createMock(QuoteWithAttributesInterface::class);
+        $extensionMock = $this->createMock(CartExtensionWithMobileFlagInterface::class);
 
         $this->checkoutSessionMock->method('getQuote')->willReturn($quoteMock);
         $quoteMock->method('getExtensionAttributes')->willReturn($extensionMock);
@@ -86,8 +85,7 @@ class CouponPostPluginTest extends TestCase
     }
 
     /**
-     * Test validation failure: Rule is mobile-only, but request is web.
-     * Ensure error message is added and coupon_code is cleared.
+     * @throws Exception
      */
     public function testBeforeExecuteBlocksMobileCouponOnWeb(): void
     {
@@ -105,7 +103,6 @@ class CouponPostPluginTest extends TestCase
         ]);
 
         $this->requestMock->method('getHeader')->willReturn(null);
-
         $this->escaperMock->method('escapeHtml')->willReturn($couponCode);
 
         $this->messageManagerMock->expects($this->once())->method('addErrorMessage');
@@ -117,9 +114,9 @@ class CouponPostPluginTest extends TestCase
     }
 
     /**
-     * Helper to mock the fluent interface of the SalesRule Collection.
+     * @throws Exception
      */
-    private function setupCollectionMock($quoteMock, $couponCode, array $data): void
+    private function setupCollectionMock(MockObject $quoteMock, string $couponCode, array $data): void
     {
         $collectionMock = $this->createMock(Collection::class);
         $storeMock = $this->createMock(StoreInterface::class);

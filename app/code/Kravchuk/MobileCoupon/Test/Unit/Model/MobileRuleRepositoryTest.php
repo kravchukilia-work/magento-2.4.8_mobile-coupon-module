@@ -8,10 +8,13 @@ use Kravchuk\MobileCoupon\Model\MobileRuleRepository;
 use Magento\Framework\Api\Search\SearchCriteria;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\Api\SearchResultsInterface;
+use Magento\Framework\Exception\InputException;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\SalesRule\Api\Data\RuleExtensionInterface;
 use Magento\SalesRule\Api\Data\RuleInterface;
 use Magento\SalesRule\Api\RuleRepositoryInterface;
+use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -21,6 +24,9 @@ class MobileRuleRepositoryTest extends TestCase
     private SearchCriteriaBuilder|MockObject $searchCriteriaBuilderMock;
     private RuleRepositoryInterface|MockObject $ruleRepositoryMock;
 
+    /**
+     * @throws Exception
+     */
     protected function setUp(): void
     {
         $this->searchCriteriaBuilderMock = $this->createMock(SearchCriteriaBuilder::class);
@@ -33,7 +39,8 @@ class MobileRuleRepositoryTest extends TestCase
     }
 
     /**
-     * Tests that getList applies the correct filter and returns items.
+     * @throws LocalizedException
+     * @throws Exception
      */
     public function testGetList(): void
     {
@@ -63,25 +70,34 @@ class MobileRuleRepositoryTest extends TestCase
     }
 
     /**
-     * Tests the private logic via addMobileOnly public method.
+     * @throws NoSuchEntityException
+     * @throws Exception
+     * @throws InputException
+     * @throws LocalizedException
      */
     public function testAddMobileOnlySuccess(): void
     {
         $ruleId = 42;
-        $ruleMock = $this->getMockBuilder(RuleInterface::class)
-            ->addMethods(['getExtensionAttributes', 'setExtensionAttributes', 'getRuleId'])
-            ->getMockForAbstractClass();
-
-        $extensionAttributesMock = $this->getMockBuilder(RuleExtensionInterface::class)
-            ->addMethods(['setOnMobile'])
-            ->getMockForAbstractClass();
+        $ruleMock = $this->createMock(RuleInterfaceWithExtension::class);
+        $extensionAttributesMock = $this->createMock(RuleExtensionWithMobileInterface::class);
 
         $ruleMock->expects($this->once())->method('getRuleId')->willReturn($ruleId);
-        $this->ruleRepositoryMock->expects($this->once())->method('getById')->with($ruleId)->willReturn($ruleMock);
+        $this->ruleRepositoryMock->expects($this->once())
+            ->method('getById')
+            ->with($ruleId)
+            ->willReturn($ruleMock);
 
-        $ruleMock->expects($this->once())->method('getExtensionAttributes')->willReturn($extensionAttributesMock);
-        $extensionAttributesMock->expects($this->once())->method('setOnMobile')->with(1);
-        $ruleMock->expects($this->once())->method('setExtensionAttributes')->with($extensionAttributesMock);
+        $ruleMock->expects($this->once())
+            ->method('getExtensionAttributes')
+            ->willReturn($extensionAttributesMock);
+
+        $extensionAttributesMock->expects($this->once())
+            ->method('setOnMobile')
+            ->with(1);
+
+        $ruleMock->expects($this->once())
+            ->method('setExtensionAttributes')
+            ->with($extensionAttributesMock);
 
         $this->ruleRepositoryMock->expects($this->once())
             ->method('save')
@@ -92,17 +108,23 @@ class MobileRuleRepositoryTest extends TestCase
     }
 
     /**
-     * Tests that NoSuchEntityException is thrown if the rule doesn't have an ID.
+     * @throws LocalizedException
+     * @throws InputException
+     * @throws Exception
      */
     public function testSetOnMobileThrowsExceptionWhenRuleNotFound(): void
     {
         $ruleId = 999;
-        $ruleMock = $this->getMockBuilder(RuleInterface::class)
-            ->addMethods(['getRuleId'])
-            ->getMockForAbstractClass();
+        $ruleMock = $this->createMock(RuleInterfaceWithExtension::class);
 
-        $this->ruleRepositoryMock->expects($this->once())->method('getById')->with($ruleId)->willReturn($ruleMock);
-        $ruleMock->expects($this->once())->method('getRuleId')->willReturn(null);
+        $this->ruleRepositoryMock->expects($this->once())
+            ->method('getById')
+            ->with($ruleId)
+            ->willReturn($ruleMock);
+
+        $ruleMock->expects($this->once())
+            ->method('getRuleId')
+            ->willReturn(null);
 
         $this->expectException(NoSuchEntityException::class);
         $this->expectExceptionMessage('Rule does not exist.');

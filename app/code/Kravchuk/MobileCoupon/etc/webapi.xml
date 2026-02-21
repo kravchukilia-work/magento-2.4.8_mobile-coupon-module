@@ -25,5 +25,4 @@
             <resource ref="Kravchuk_MobileCoupon::mobile_coupons_manage"/>
         </resources>
     </route>
-
 </routes>
