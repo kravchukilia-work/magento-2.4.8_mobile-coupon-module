@@ -5,6 +5,8 @@ namespace Kravchuk\MobileCoupon\Model;
 
 use Kravchuk\MobileCoupon\Api\MobileRuleRepositoryInterface;
 use Magento\Framework\Api\SearchCriteriaBuilder;
+use Magento\Framework\Exception\InputException;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\SalesRule\Api\Data\RuleInterface;
 use Magento\SalesRule\Api\RuleRepositoryInterface;
 use Kravchuk\MobileCoupon\Api\Data\MobileRuleInterface;
@@ -17,6 +19,9 @@ class MobileRuleRepository implements MobileRuleRepositoryInterface
         private readonly RuleRepositoryInterface $ruleRepository,
     ) {}
 
+    /**
+     * @inheritDoc
+     */
     public function getList(): array
     {
         $searchCriteria = $this->searchCriteriaBuilder
@@ -26,23 +31,28 @@ class MobileRuleRepository implements MobileRuleRepositoryInterface
         return $this->ruleRepository->getList($searchCriteria)->getItems();
     }
 
+    /**
+     * @inheritDoc
+     */
     public function addMobileOnly(int $ruleId): RuleInterface
     {
-        $rule = $this->ruleRepository->getById($ruleId);
-
-        if (!$rule->getRuleId()) {
-            throw new NoSuchEntityException(__('Rule does not exist.'));
-        }
-
-        $extensionAttributes = $rule->getExtensionAttributes();
-        $extensionAttributes->setData(MobileRuleInterface::MOBILE_APP_COUPON_ATTRIBUTE, 1);
-
-        $rule->setExtensionAttributes($extensionAttributes);
-
-        return $this->ruleRepository->save($rule);
+        return $this->setOnMobileExtensionAttribute(1, $ruleId);
     }
 
+    /**
+     * @inheritDoc
+     */
     public function removeMobileOnly(int $ruleId): RuleInterface
+    {
+        return $this->setOnMobileExtensionAttribute(0, $ruleId);
+    }
+
+    /**
+     * @throws NoSuchEntityException
+     * @throws InputException
+     * @throws LocalizedException
+     */
+    private function setOnMobileExtensionAttribute(int $value, int $ruleId): RuleInterface
     {
         $rule = $this->ruleRepository->getById($ruleId);
 
@@ -51,9 +61,11 @@ class MobileRuleRepository implements MobileRuleRepositoryInterface
         }
 
         $extensionAttributes = $rule->getExtensionAttributes();
-        $extensionAttributes->setData(MobileRuleInterface::MOBILE_APP_COUPON_ATTRIBUTE, 0);
+        if ($extensionAttributes) {
+            $extensionAttributes->setOnMobile($value);
 
-        $rule->setExtensionAttributes($extensionAttributes);
+            $rule->setExtensionAttributes($extensionAttributes);
+        }
 
         return $this->ruleRepository->save($rule);
     }

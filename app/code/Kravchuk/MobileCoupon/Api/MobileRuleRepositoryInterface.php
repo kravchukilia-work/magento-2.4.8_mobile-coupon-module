@@ -19,6 +19,7 @@ interface MobileRuleRepositoryInterface
      * @param int $ruleId
      * @return \Magento\SalesRule\Api\Data\RuleInterface
      * @throws \Magento\Framework\Exception\NoSuchEntityException
+     * @throws \Magento\Framework\Exception\InputException
      * @throws \Magento\Framework\Exception\LocalizedException
      */
     public function addMobileOnly(int $ruleId): \Magento\SalesRule\Api\Data\RuleInterface;
@@ -27,8 +28,10 @@ interface MobileRuleRepositoryInterface
      * Remove mobile-only flag
      *
      * @param int $ruleId
+     *
      * @return \Magento\SalesRule\Api\Data\RuleInterface
      * @throws \Magento\Framework\Exception\NoSuchEntityException
+     * @throws \Magento\Framework\Exception\InputException
      * @throws \Magento\Framework\Exception\LocalizedException
      */
     public function removeMobileOnly(int $ruleId): \Magento\SalesRule\Api\Data\RuleInterface;

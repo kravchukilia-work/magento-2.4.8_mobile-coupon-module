@@ -5,10 +5,12 @@
         <plugin name="kravchuk_mobile_coupon_management_plugin"
                 type="Kravchuk\MobileCoupon\Plugin\CouponManagementPlugin"/>
     </type>
+
     <type name="Magento\Quote\Api\CartRepositoryInterface">
         <plugin name="kravchuk_mobile_coupon_quote_repository_plugin"
                 type="Kravchuk\MobileCoupon\Plugin\QuoteRepositoryPlugin"/>
     </type>
+
     <type name="Magento\Checkout\Controller\Cart\CouponPost">
         <plugin name="kravchuk_mobile_coupon_post_plugin"
                 type="Kravchuk\MobileCoupon\Plugin\CouponPostPlugin"/>

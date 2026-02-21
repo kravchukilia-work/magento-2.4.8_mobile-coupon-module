@@ -5,7 +5,7 @@ namespace Kravchuk\MobileCoupon\Plugin;
 
 use Kravchuk\MobileCoupon\Api\Data\MobileRuleInterface;
 use Magento\Framework\App\RequestInterface;
-use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Validation\ValidationException;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\CouponManagementInterface;
 use Magento\Quote\Api\Data\CartInterface;
@@ -36,16 +36,17 @@ class CouponManagementPlugin
             $isMobileRequest = $this->isMobileRequest();
 
             if (!$isMobileRequest) {
-                throw new LocalizedException(
+                throw new ValidationException(
                     __('This coupon can only be applied from the mobile application.')
                 );
             }
 
             $extensionAttributes = $quote->getExtensionAttributes();
-            $extensionAttributes->setIsMobileCouponApplied(true);
-            $quote->setExtensionAttributes($extensionAttributes);
-
-            $this->cartRepository->save($quote);
+            if ($extensionAttributes) {
+                $extensionAttributes->setIsMobileCouponApplied(true);
+                $quote->setExtensionAttributes($extensionAttributes);
+                $this->cartRepository->save($quote);
+            }
         }
 
         return null;
